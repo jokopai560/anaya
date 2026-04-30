@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Love Rotating | Will You Be My Heartbeat?</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Segoe UI', 'Arial', sans-serif;
+      background: radial-gradient(circle at center, #2d1b3a 0%, #0a0a0a 100%);
+    }
+    #info {
+      position: absolute;
+      bottom: 25px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: rgba(255, 240, 245, 0.9);
+      font-size: clamp(1.2rem, 5vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-shadow: 0 0 25px #ff3366, 0 0 10px #ff6699;
+      pointer-events: none;
+      z-index: 10;
+      animation: fadePulse 2.8s infinite alternate;
+    }
+    @keyframes fadePulse {
+      0% { opacity: 0.7; text-shadow: 0 0 20px #ff3366, 0 0 8px #ff6699; }
+      100% { opacity: 1; text-shadow: 0 0 35px #ff4477, 0 0 18px #ff99bb; }
+    }
+    .heart-emoji {
+      font-size: 1.4em;
+      display: inline-block;
+      animation: beat 1.4s infinite ease-in-out;
+    }
+    @keyframes beat {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.25); }
+      50% { transform: scale(1.1); }
+      70% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+    .instruction {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      background: rgba(0,0,0,0.3);
+      padding: 6px 20px;
+      border-radius: 40px;
+      backdrop-filter: blur(5px);
+      white-space: nowrap;
+      z-index: 10;
+    }
+    /* Special message styling */
+    .special-message {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff5f9;
+      font-size: clamp(1.4rem, 6vw, 2.6rem);
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 30px #ff3366, 0 0 15px #ff6699, 0 0 45px #cc0055;
+      background: rgba(10, 0, 15, 0.65);
+      backdrop-filter: blur(12px);
+      padding: 16px 32px;
+      border-radius: 60px;
+      border: 1px solid rgba(255, 100, 150, 0.5);
+      box-shadow: 0 0 40px rgba(255, 51, 102, 0.4);
+      z-index: 20;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: messageGlow 2.2s infinite alternate;
+    }
+    @keyframes messageGlow {
+      0% { box-shadow: 0 0 30px rgba(255, 51, 102, 0.3); border-color: rgba(255, 100, 150, 0.4); }
+      100% { box-shadow: 0 0 55px rgba(255, 51, 102, 0.8); border-color: rgba(255, 150, 180, 0.9); }
+    }
+    /* Responsive adjustment for smaller screens */
+    @media (max-width: 700px) {
+      .special-message {
+        white-space: normal;
+        padding: 12px 18px;
+        font-size: clamp(1rem, 5vw, 1.8rem);
+        top: 15px;
+        width: 90%;
+        letter-spacing: 0.06em;
+      }
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- The personalized love message -->
+  <div class="special-message">
+    ✨ WILL YOU BE MY HEARTBEAT THIS MAY, MY WIFEY ANAYA? ✨
+  </div>
+
+  <div id="info">
+    <span class="heart-emoji">❤️</span> You & Me, Forever Spinning <span class="heart-emoji">❤️</span>
+  </div>
+  <div class="instruction">✨ drag to rotate · scroll to zoom ✨</div>
+
+  <!-- Import maps and libraries -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+    // ---------- INITIALIZATION ----------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0a12);
+    
+    // Add subtle fog for depth
+    scene.fog = new THREE.FogExp2(0x0a0a12, 0.00015);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 100);
+    camera.position.set(5, 1.8, 8.5);
+    camera.lookAt(0, 0, 0);
+
+    // WebGL Renderer
+    const renderer = new THREE.WebGLRenderer({ 
+      antialias: true,
+      alpha: false 
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // cap for performance
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0x0a0a12);
+    document.body.appendChild(renderer.domElement);
+
+    // CSS2 Renderer for text labels
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0px';
+    labelRenderer.domElement.style.left = '0px';
+    labelRenderer.domElement.style.pointerEvents = 'none'; // allow clicking through to canvas
+    document.body.appendChild(labelRenderer.domElement);
+
+    // Controls with auto-rotation
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.rotateSpeed = 0.8;
+    controls.zoomSpeed = 1.3;
+    controls.panSpeed = 0.6;
+    controls.target.set(0, 0.2, 0);
+    controls.update();
+    
+    // Auto-rotate settings
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.1;
+    controls.enableZoom = true;
+    controls.zoomSpeed = 1.2;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 18;
+    controls.maxPolarAngle = Math.PI / 1.8; // prevent going too low
+    
+    // ---------- LIGHTING ----------
+    // Ambient fill
+    const ambientLight = new THREE.AmbientLight(0x442244);
+    scene.add(ambientLight);
+    
+    // Main directional light (simulates moonlight/romantic glow)
+    const dirLight = new THREE.DirectionalLight(0xffccdd, 0.9);
+    dirLight.position.set(5, 8, 7);
+    dirLight.castShadow = true;
+    dirLight.receiveShadow = true;
+    dirLight.shadow.mapSize.width = 512;
+    dirLight.shadow.mapSize.height = 512;
+    dirLight.shadow.camera.near = 0.5;
+    dirLight.shadow.camera.far = 50;
+    dirLight.shadow.camera.left = -10;
+    dirLight.shadow.camera.right = 10;
+    dirLight.shadow.camera.top = 10;
+    dirLight.shadow.camera.bottom = -8;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+    
+    // Colorful point lights around the ring
+    const pointLight1 = new THREE.PointLight(0xff3366, 0.8, 12);
+    pointLight1.position.set(3.5, 0.8, 3.5);
+    scene.add(pointLight1);
+    
+    const pointLight2 = new THREE.PointLight(0xff6699, 0.7, 12);
+    pointLight2.position.set(-3.8, -0.2, 3.2);
+    scene.add(pointLight2);
+    
+    const pointLight3 = new THREE.PointLight(0xcc44ff, 0.6, 12);
+    pointLight3.position.set(0.5, 3.2, -4.2);
+    scene.add(pointLight3);
+    
+    const pointLight4 = new THREE.PointLight(0xff4477, 0.7, 11);
+    pointLight4.position.set(-3.2, -1.1, -3.7);
+    scene.add(pointLight4);
+    
+    // Soft back light
+    const backLight = new THREE.PointLight(0x442266, 0.5, 15);
+    backLight.position.set(-2, 0.5, -5);
+    scene.add(backLight);
+
+    // ---------- CREATE CENTRAL HEART (floating) ----------
+    const heartGroup = new THREE.Group();
+    
+    // Using a combination of spheres and a torus knot to create a heart-like shape
+    const heartMaterial = new THREE.MeshStandardMaterial({
+      color: 0xff3366,
+      roughness: 0.25,
+      metalness: 0.15,
+      emissive: new THREE.Color(0x330010),
+    });
+    
+    // Main heart shape using two spheres and a cone (classic approach)
+    const sphere1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), heartMaterial);
+    sphere1.position.set(0.32, 0.25, 0);
+    sphere1.castShadow = true;
+    sphere1.receiveShadow = true;
+    
+    const sphere2 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), heartMaterial);
+    sphere2.position.set(-0.32, 0.25, 0);
+    sphere2.castShadow = true;
+    sphere2.receiveShadow = true;
+    
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 16, 16), heartMaterial);
+    cone.position.set(0, -0.28, 0);
+    cone.rotation.x = Math.PI;
+    cone.castShadow = true;
+    cone.receiveShadow = true;
+    
+    heartGroup.add(sphere1);
+    heartGroup.add(sphere2);
+    heartGroup.add(cone);
+    
+    // Add a glowing outline effect using a wireframe heart slightly larger
+    const wireframeHeart = new THREE.Group();
+    const wireMat = new THREE.MeshBasicMaterial({ 
+      color: 0xff99cc, 
+      wireframe: true,
+      transparent: true,
+      opacity: 0.25
+    });
+    const wSphere1 = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 16), wireMat);
+    wSphere1.position.copy(sphere1.position);
+    const wSphere2 = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 16), wireMat);
+    wSphere2.position.copy(sphere2.position);
+    const wCone = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.95, 12, 12), wireMat);
+    wCone.position.copy(cone.position);
+    wCone.rotation.x = Math.PI;
+    wireframeHeart.add(wSphere1);
+    wireframeHeart.add(wSphere2);
+    wireframeHeart.add(wCone);
+    
+    heartGroup.add(wireframeHeart);
+    heartGroup.position.set(0, 0.35, 0);
+    heartGroup.scale.set(1.05, 1.05, 1.05);
+    scene.add(heartGroup);
+    
+    // Tiny floating particles around heart
+    const heartParticlesGeo = new THREE.BufferGeometry();
+    const heartParticlesCount = 60;
+    const heartParticlesPositions = new Float32Array(heartParticlesCount * 3);
+    for (let i = 0; i < heartParticlesCount * 3; i += 3) {
+      // Random positions in a small sphere around heart
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 0.9 + Math.random() * 0.5;
+      const height = (Math.random() - 0.5) * 1.8;
+      heartParticlesPositions[i] = Math.cos(angle) * radius;
+      heartParticlesPositions[i+1] = height;
+      heartParticlesPositions[i+2] = Math.sin(angle) * radius;
+    }
+    heartParticlesGeo.setAttribute('position', new THREE.BufferAttribute(heartParticlesPositions, 3));
+    const heartParticlesMat = new THREE.PointsMaterial({
+      color: 0xff5588,
+      size: 0.04,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+      opacity: 0.7
+    });
+    const heartParticles = new THREE.Points(heartParticlesGeo, heartParticlesMat);
+    heartGroup.add(heartParticles);
+
+    // ---------- CREATE ROTATING RING OF PHOTO FRAMES ----------
+    const ringGroup = new THREE.Group();
+    const frameCount = 10;
+    const radius = 3.8;
+    
+    // Store frames for potential animation
+    const frames = [];
+    
+    // Love messages / labels for each frame
+    const loveMessages = [
+      "Forever", "My Love", "Always", "Together", "Dream",
+      "Kiss Me", "Hold Me", "Adore", "Sweetheart", "Eternal"
+    ];
+    
+    // Create a circular arrangement of photo frames
+    for (let i = 0; i < frameCount; i++) {
+      const angle = (i / frameCount) * Math.PI * 2;
+      
+      // Create a frame group to hold picture and frame border
+      const frameGroup = new THREE.Group();
+      
+      // Position on circle
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      frameGroup.position.set(x, 0.15, z);
+      
+      // Rotate frame to face center (look at origin)
+      frameGroup.lookAt(0, 0.15, 0);
+      
+      // Frame border (golden/romantic)
+      const frameBorderMaterial = new THREE.MeshStandardMaterial({
+        color: 0xd4af37,
+        roughness: 0.35,
+        metalness: 0.7,
+        emissive: new THREE.Color(0x110800)
+      });
+      
+      // Outer frame
+      const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.35, 0.12), frameBorderMaterial);
+      frameOuter.castShadow = true;
+      frameOuter.receiveShadow = true;
+      frameGroup.add(frameOuter);
+      
+      // Inner picture placeholder (using canvas textures with love gradients)
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      
+      // Create gradient background
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      // Different color for each frame based on index
+      const hue = (i * 36) % 360;
+      gradient.addColorStop(0, `hsl(${hue}, 85%, 65%)`);
+      gradient.addColorStop(0.5, `hsl(${(hue+20)%360}, 80%, 50%)`);
+      gradient.addColorStop(1, `hsl(${(hue+40)%360}, 90%, 40%)`);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw heart symbol
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.font = 'bold 70px "Segoe UI", "Arial"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('❤️', canvas.width/2, canvas.height/2 - 15);
+      
+      // Draw couple silhouette or text
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 38px "Segoe UI", "Arial"';
+      ctx.fillText('us', canvas.width/2, canvas.height/2 + 55);
+      
+      // Add small decorative dots
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      for (let j = 0; j < 8; j++) {
+        ctx.beginPath();
+        ctx.arc(30 + j*30, 30, 3, 0, Math.PI*2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(30 + j*30, canvas.height-30, 3, 0, Math.PI*2);
+        ctx.fill();
+      }
+      
+      const texture = new THREE.CanvasTexture(canvas);
+      const pictureMaterial = new THREE.MeshStandardMaterial({
+        map: texture,
+        roughness: 0.4,
+        metalness: 0.1,
+        emissive: new THREE.Color(0x110000)
+      });
+      
+      const picture = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.2), pictureMaterial);
+      picture.position.z = 0.001; // slightly in front of frame
+      picture.castShadow = false;
+      picture.receiveShadow = true;
+      frameGroup.add(picture);
+      
+      // Add a small heart floating in front of each frame
+      const smallHeartIcon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xff3366 })
+      );
+      smallHeartIcon.position.set(0, 0.55, 0.2);
+      frameGroup.add(smallHeartIcon);
+      
+      // CSS Label with love message
+      const labelDiv = document.createElement('div');
+      labelDiv.textContent = loveMessages[i];
+      labelDiv.style.color = '#fff0f5';
+      labelDiv.style.fontSize = '18px';
+      labelDiv.style.fontWeight = 'bold';
+      labelDiv.style.textShadow = '2px 2px 8px #aa2244';
+      labelDiv.style.background = 'rgba(20, 0, 20, 0.7)';
+      labelDiv.style.padding = '4px 16px';
+      labelDiv.style.borderRadius = '30px';
+      labelDiv.style.letterSpacing = '0.08em';
+      
+      const label = new CSS2DObject(labelDiv);
+      label.position.set(0, -0.9, 0.15);
+      frameGroup.add(label);
+      
+      ringGroup.add(frameGroup);
+      frames.push({ group: frameGroup, angle: angle, message: loveMessages[i] });
+    }
+    
+    scene.add(ringGroup);
+    
+    // ---------- DECORATIVE ELEMENTS ----------
+    // Floating particles around the scene (stars / sparkles)
+    const starsGeometry = new THREE.BufferGeometry();
+    const starsCount = 500;
+    const starsPositions = new Float32Array(starsCount * 3);
+    const starsColors = new Float32Array(starsCount * 3);
+    
+    const colorPalette = [
+      new THREE.Color(0xff99cc), new THREE.Color(0xff6699), 
+      new THREE.Color(0xcc88ff), new THREE.Color(0xffaaaa),
+      new THREE.Color(0xff4477), new THREE.Color(0xdd99ff)
+    ];
+    
+    for (let i = 0; i < starsCount * 3; i += 3) {
+      // Spread in a larger sphere
+      const radiusStar = 5.5 + Math.random() * 5.5;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.asin((Math.random() * 2) - 1);
+      
+      starsPositions[i] = Math.cos(theta) * Math.cos(phi) * radiusStar;
+      starsPositions[i+1] = Math.sin(phi) * radiusStar * 0.9;
+      starsPositions[i+2] = Math.sin(theta) * Math.cos(phi) * radiusStar;
+      
+      const col = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+      starsColors[i] = col.r;
+      starsColors[i+1] = col.g;
+      starsColors[i+2] = col.b;
+    }
+    
+    starsGeometry.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
+    starsGeometry.setAttribute('color', new THREE.BufferAttribute(starsColors, 3));
+    
+    const starsMaterial = new THREE.PointsMaterial({
+      size: 0.09,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+      opacity: 0.7,
+    });
+    
+    const stars = new THREE.Points(starsGeometry, starsMaterial);
+    scene.add(stars);
+    
+    // A subtle ring on the ground level (light trail)
+    const ringGeometry = new THREE.TorusGeometry(radius, 0.06, 32, 120);
+    const ringMaterial = new THREE.MeshStandardMaterial({
+      color: 0xff4477,
+      roughness: 0.3,
+      metalness: 0.4,
+      emissive: new THREE.Color(0x330011),
+      transparent: true,
+      opacity: 0.5
+    });
+    const groundRing = new THREE.Mesh(ringGeometry, ringMaterial);
+    groundRing.rotation.x = Math.PI / 2;
+    groundRing.position.y = -0.15;
+    groundRing.receiveShadow = true;
+    scene.add(groundRing);
+    
+    // Second thinner ring
+    const ring2Geometry = new THREE.TorusGeometry(radius + 0.15, 0.03, 16, 100);
+    const ring2Material = new THREE.MeshStandardMaterial({
+      color: 0xff99bb,
+      roughness: 0.4,
+      metalness: 0.5,
+      emissive: new THREE.Color(0x220011),
+      transparent: true,
+      opacity: 0.35
+    });
+    const ring2 = new THREE.Mesh(ring2Geometry, ring2Material);
+    ring2.rotation.x = Math.PI / 2;
+    ring2.position.y = -0.1;
+    scene.add(ring2);
+    
+    // Small floating hearts around the scene (using simple shapes)
+    function createMiniHeart(color = 0xff5588, scale = 0.18) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.3, emissive: new THREE.Color(0x220011) });
+      const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), mat);
+      s1.position.set(0.15, 0.12, 0);
+      const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), mat);
+      s2.position.set(-0.15, 0.12, 0);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.45, 8, 8), mat);
+      c.position.set(0, -0.15, 0);
+      c.rotation.x = Math.PI;
+      group.add(s1);
+      group.add(s2);
+      group.add(c);
+      group.scale.set(scale, scale, scale);
+      return group;
+    }
+    
+    const floatingHearts = [];
+    for (let i = 0; i < 12; i++) {
+      const heart = createMiniHeart(0xff4477, 0.16 + Math.random()*0.1);
+      const angle = (i / 12) * Math.PI * 2 + 0.3;
+      const r = radius + 0.7;
+      heart.position.set(
+        Math.cos(angle) * r,
+        -0.4 + Math.sin(i*2)*0.5,
+        Math.sin(angle) * r
+      );
+      heart.castShadow = true;
+      heart.receiveShadow = false;
+      scene.add(heart);
+      floatingHearts.push({ obj: heart, baseY: heart.position.y, angle: angle, speed: 0.5 + Math.random()*0.7 });
+    }
+
+    // ---------- ANIMATION LOOP ----------
+    let clock = new THREE.Clock();
+
+    function animate() {
+      const delta = clock.getDelta();
+      const elapsedTime = performance.now() * 0.001; // seconds
+      
+      // Auto-rotate controls
+      controls.update();
+      
+      // Rotate the starfield slowly for ambiance
+      stars.rotation.y += 0.00015;
+      stars.rotation.x = Math.sin(elapsedTime * 0.2) * 0.02;
+      
+      // Rotate ground rings slightly
+      groundRing.rotation.z += 0.0003;
+      ring2.rotation.z -= 0.0002;
+      
+      // Animate floating hearts (gentle bobbing)
+      floatingHearts.forEach((item, index) => {
+        item.obj.position.y = item.baseY + Math.sin(elapsedTime * 3 + index) * 0.13;
+        item.obj.rotation.z = Math.sin(elapsedTime * 2 + index) * 0.1;
+        item.obj.rotation.x = Math.cos(elapsedTime * 2.5 + index) * 0.1;
+      });
+      
+      // Heart group subtle pulse
+      heartGroup.scale.setScalar(1.05 + Math.sin(elapsedTime * 8) * 0.02);
+      heartGroup.rotation.y = Math.sin(elapsedTime * 0.5) * 0.08;
+      heartGroup.rotation.x = Math.sin(elapsedTime * 0.7) * 0.04;
+      
+      // Animate point lights slightly
+      pointLight1.intensity = 0.7 + Math.sin(elapsedTime * 5) * 0.15;
+      pointLight2.intensity = 0.6 + Math.cos(elapsedTime * 4.3) * 0.2;
+      pointLight3.intensity = 0.55 + Math.sin(elapsedTime * 3.7 + 2) * 0.18;
+      
+      // Render
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+      
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // ---------- RESIZE HANDLER ----------
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    console.log('❤️ Love is spinning around you! Will you be my heartbeat this May, my wifey Anaya?');
+  </script>
+</body>
+</html>
